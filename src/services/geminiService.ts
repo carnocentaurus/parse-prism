@@ -73,7 +73,7 @@ export async function structureTextWithAI(rawText: string): Promise<ExtractedDoc
 
     try {
         const response = await ai.models.generateContent({
-            model: 'gemini-2.5-flash',
+            model: 'gemini-3.5-flash-lite',
             contents: `Analyze this extracted document text block and accurately pull out the structure transaction details: \n\n${rawText}`,
             config: {
                 // enforce immutable json response schema
