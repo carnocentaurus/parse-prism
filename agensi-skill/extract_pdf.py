@@ -48,7 +48,7 @@ def extract_ocr_text(pdf_path: str) -> str:
     return full_text.strip()
 
 def extract_text_from_pdf(pdf_path: str) -> str:
-    """Automatically extract text from digital or scanned PDFs."""
+    """Automatically extract text from each PDF page using digital extraction or OCR."""
     path = Path(pdf_path)
 
     # Validate the input file.
@@ -58,20 +58,41 @@ def extract_text_from_pdf(pdf_path: str) -> str:
     if not path.is_file():
         raise ValueError(f"Path is not a file: {pdf_path}")
 
+    extracted_pages = []
+
     try:
-        digital_text = extract_digital_text(str(path))
+        with pymupdf.open(str(path)) as pdf:
+            for page_number, page in enumerate(pdf, start=1):
+                page_text = page.get_text().strip()
 
-        # Remove page labels and whitespace before checking the text.
-        clean_text = digital_text.replace("---", "").strip()
+                if len(page_text) >= 15:
+                    extracted_pages.append(
+                        f"--- Page {page_number} (Digital) ---\n"
+                        f"{page_text}"
+                    )
+                else:
+                    pixmap = page.get_pixmap(dpi=200)
 
-        if len(clean_text) >= 15:
-            return digital_text
+                    with tempfile.NamedTemporaryFile(suffix=".png") as image_file:
+                        pixmap.save(image_file.name)
 
-        return extract_ocr_text(str(path))
+                        result = subprocess.run(
+                            ["tesseract", image_file.name, "stdout", "-l", "eng"],
+                            capture_output=True,
+                            text=True,
+                            check=True
+                        )
+
+                    extracted_pages.append(
+                        f"--- Page {page_number} (OCR) ---\n"
+                        f"{result.stdout.strip()}"
+                    )
+
+        return "\n\n".join(extracted_pages)
 
     except subprocess.CalledProcessError as error:
         raise RuntimeError(
-            f"Tesseract OCR failed: {error.stderr.strip()}"
+            f"Tesseract OCR failed: {error.stderr.strip() if error.stderr else str(error)}"
         ) from error
 
     except Exception as error:
