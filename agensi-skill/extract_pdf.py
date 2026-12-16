@@ -49,12 +49,32 @@ def extract_ocr_text(pdf_path: str) -> str:
 
 def extract_text_from_pdf(pdf_path: str) -> str:
     """Automatically extract text from digital or scanned PDFs."""
-    digital_text = extract_digital_text(pdf_path)
+    path = Path(pdf_path)
 
-    # Remove page labels and whitespace before checking the text.
-    clean_text = digital_text.replace("---", "").strip()
+    # Validate the input file.
+    if not path.exists():
+        raise FileNotFoundError(f"PDF file not found: {pdf_path}")
 
-    if len(clean_text) >= 15:
-        return digital_text
+    if not path.is_file():
+        raise ValueError(f"Path is not a file: {pdf_path}")
 
-    return extract_ocr_text(pdf_path)
+    try:
+        digital_text = extract_digital_text(str(path))
+
+        # Remove page labels and whitespace before checking the text.
+        clean_text = digital_text.replace("---", "").strip()
+
+        if len(clean_text) >= 15:
+            return digital_text
+
+        return extract_ocr_text(str(path))
+
+    except subprocess.CalledProcessError as error:
+        raise RuntimeError(
+            f"Tesseract OCR failed: {error.stderr.strip()}"
+        ) from error
+
+    except Exception as error:
+        raise RuntimeError(
+            f"Failed to process PDF: {error}"
+        ) from error
