@@ -46,3 +46,15 @@ def extract_ocr_text(pdf_path: str) -> str:
             )
 
     return full_text.strip()
+
+def extract_text_from_pdf(pdf_path: str) -> str:
+    """Automatically extract text from digital or scanned PDFs."""
+    digital_text = extract_digital_text(pdf_path)
+
+    # Remove page labels and whitespace before checking the text.
+    clean_text = digital_text.replace("---", "").strip()
+
+    if len(clean_text) >= 15:
+        return digital_text
+
+    return extract_ocr_text(pdf_path)
