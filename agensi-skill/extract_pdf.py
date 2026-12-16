@@ -4,6 +4,8 @@ import subprocess
 import tempfile
 from pathlib import Path
 
+import argparse
+import sys
 
 def extract_digital_text(pdf_path: str) -> str:
     """Extract selectable text from a digital PDF."""
@@ -99,3 +101,26 @@ def extract_text_from_pdf(pdf_path: str) -> str:
         raise RuntimeError(
             f"Failed to process PDF: {error}"
         ) from error
+
+def main():
+    parser = argparse.ArgumentParser(
+        description="Extract text from digital, scanned, and mixed PDF documents."
+    )
+
+    parser.add_argument(
+        "pdf_path",
+        help="Path to the PDF file to process."
+    )
+
+    args = parser.parse_args()
+
+    try:
+        extracted_text = extract_text_from_pdf(args.pdf_path)
+        print(extracted_text)
+
+    except (FileNotFoundError, ValueError, RuntimeError) as error:
+        print(f"Error: {error}", file=sys.stderr)
+        sys.exit(1)
+
+if __name__ == "__main__":
+    main()
