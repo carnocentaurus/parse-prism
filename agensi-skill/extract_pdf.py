@@ -1,5 +1,9 @@
 import pymupdf
 
+import subprocess
+import tempfile
+from pathlib import Path
+
 
 def extract_digital_text(pdf_path: str) -> str:
     """Extract selectable text from a digital PDF."""
@@ -12,6 +16,33 @@ def extract_digital_text(pdf_path: str) -> str:
             full_text += (
                 f"--- Page {page_number} ---\n"
                 f"{page_text}\n\n"
+            )
+
+    return full_text.strip()
+
+def extract_ocr_text(pdf_path: str) -> str:
+    """Extract text from scanned PDF pages using Tesseract OCR."""
+    full_text = ""
+
+    with pymupdf.open(pdf_path) as pdf:
+        for page_number, page in enumerate(pdf, start=1):
+            # Render the PDF page as an image.
+            pixmap = page.get_pixmap(dpi=200)
+
+            # Save the image temporarily for Tesseract.
+            with tempfile.NamedTemporaryFile(suffix=".png") as image_file:
+                pixmap.save(image_file.name)
+
+                result = subprocess.run(
+                    ["tesseract", image_file.name, "stdout", "-l", "eng"],
+                    capture_output=True,
+                    text=True,
+                    check=True
+                )
+
+            full_text += (
+                f"--- Page {page_number} (OCR) ---\n"
+                f"{result.stdout.strip()}\n\n"
             )
 
     return full_text.strip()
