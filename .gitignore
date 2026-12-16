@@ -25,3 +25,11 @@ dist-ssr
 
 env
 .env
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+
+# Agensi skill test files
+agensi-skill/*.pdf
