@@ -33,3 +33,6 @@ __pycache__/
 
 # Agensi skill test files
 agensi-skill/*.pdf
+
+# Generated Agensi skill package
+/invoice-receipt-extractor.zip
