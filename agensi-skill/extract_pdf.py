@@ -1,11 +1,10 @@
 import pymupdf
-
 import subprocess
 import tempfile
 from pathlib import Path
-
 import argparse
 import sys
+import shutil
 
 def extract_digital_text(pdf_path: str) -> str:
     """Extract selectable text from a digital PDF."""
@@ -73,6 +72,13 @@ def extract_text_from_pdf(pdf_path: str) -> str:
                         f"{page_text}"
                     )
                 else:
+                    if shutil.which("tesseract") is None:
+                        extracted_pages.append(
+                            f"--- Page {page_number} (Unreadable) ---\n"
+                            "OCR unavailable: Tesseract is not installed."
+                        )
+                        continue
+
                     pixmap = page.get_pixmap(dpi=200)
 
                     with tempfile.NamedTemporaryFile(suffix=".png") as image_file:
