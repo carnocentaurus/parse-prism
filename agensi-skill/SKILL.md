@@ -181,22 +181,24 @@ Before returning JSON:
 
 ## Execution Requirements
 
-The PDF extraction script requires:
+### Required Dependencies
 
-- Python 3.
+- Python 3.9 or later.
 - PyMuPDF (`pymupdf`) for PDF processing.
-- Tesseract OCR for scanned PDF pages.
-- English language data for Tesseract.
+
+### Optional Dependency
+
+- Tesseract OCR with English language data for processing scanned PDF pages.
 
 ### Installation
 
-Install the Python dependency:
+Install PyMuPDF:
 
 ```bash
 python -m pip install pymupdf
 ```
 
-Install Tesseract OCR using the appropriate package manager for the operating system.
+For scanned PDF support, install Tesseract OCR using the appropriate package manager.
 
 For Ubuntu:
 
@@ -216,3 +218,12 @@ python extract_pdf.py /path/to/document.pdf
 The script prints extracted text to standard output.
 
 If processing fails, it prints an error message to standard error and exits with a nonzero status code.
+
+### Dependency Handling
+
+- Check whether Python and PyMuPDF are available before processing.
+- Do not assume Tesseract is installed.
+- Digital PDF pages must remain processable without Tesseract.
+- If a scanned page requires OCR but Tesseract is unavailable, report that page as unreadable.
+- Never substitute fabricated or guessed text for an unreadable page.
+- Ask for permission before installing missing dependencies.
