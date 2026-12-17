@@ -30,11 +30,14 @@ When a user provides an invoice or receipt PDF, follow these steps:
 
 ### 2. Extract the Document Text
 
-- Use the `extract_pdf.py` script to extract text from the PDF.
-- Pass the PDF file path as the script's input argument.
-- Capture the script's standard output.
+- Retrieve the `extract_pdf.py` script from the skill's bundled files.
+- Write the script's contents unchanged to a temporary Python file in the user's execution environment.
+- Do not assume that `extract_pdf.py` already exists in the user's project directory.
+- Execute the temporary script using Python, passing the user's PDF file path as the command-line argument.
+- Capture the script's standard output and standard error.
 - The script automatically determines whether each page requires digital text extraction or OCR.
 - Preserve the extracted text and page labels for the next stage.
+- Remove the temporary script after execution.
 
 ### 3. Interpret the Extracted Text
 
