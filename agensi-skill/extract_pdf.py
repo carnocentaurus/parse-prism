@@ -1,10 +1,14 @@
-import pymupdf
 import subprocess
 import tempfile
 from pathlib import Path
 import argparse
 import sys
 import shutil
+
+try:
+    import pymupdf
+except ImportError:
+    pymupdf = None
 
 def extract_digital_text(pdf_path: str) -> str:
     """Extract selectable text from a digital PDF."""
@@ -119,6 +123,14 @@ def main():
     )
 
     args = parser.parse_args()
+
+    if pymupdf is None:
+        print(
+            "Error: PyMuPDF is not installed. Install it using: "
+            "python -m pip install pymupdf",
+            file=sys.stderr
+        )
+        sys.exit(1)
 
     try:
         extracted_text = extract_text_from_pdf(args.pdf_path)
