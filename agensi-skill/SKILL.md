@@ -175,3 +175,41 @@ Before returning JSON:
 - Confirm that unknown values use `null`.
 - Confirm that uncertainty notes explain important ambiguities and discrepancies.
 - Confirm that the output is valid JSON and follows the defined schema.
+
+## Execution Requirements
+
+The PDF extraction script requires:
+
+- Python 3.
+- PyMuPDF (`pymupdf`) for PDF processing.
+- Tesseract OCR for scanned PDF pages.
+- English language data for Tesseract.
+
+### Installation
+
+Install the Python dependency:
+
+```bash
+python -m pip install pymupdf
+```
+
+Install Tesseract OCR using the appropriate package manager for the operating system.
+
+For Ubuntu:
+
+```bash
+sudo apt update
+sudo apt install tesseract-ocr -y
+```
+
+### Running the Extractor
+
+Execute the script using:
+
+```bash
+python extract_pdf.py /path/to/document.pdf
+```
+
+The script prints extracted text to standard output.
+
+If processing fails, it prints an error message to standard error and exits with a nonzero status code.
