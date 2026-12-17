@@ -76,8 +76,8 @@ Every extraction must follow this JSON structure:
   "vendorName": "ABC Office Supplies",
   "documentDate": "2026-12-15",
   "referenceNumber": "INV-2026-001",
-  "currency": "PHP",
-  "subtotal": 450.00,
+  "currency": null,
+  "subtotal": null,
   "taxAmount": null,
   "totalAmount": 450.00,
   "lineItems": [
@@ -86,10 +86,24 @@ Every extraction must follow this JSON structure:
       "quantity": null,
       "unitPrice": null,
       "amount": 250.00
+    },
+    {
+      "description": "Ballpen Set",
+      "quantity": null,
+      "unitPrice": null,
+      "amount": 120.00
+    },
+    {
+      "description": "Folder",
+      "quantity": null,
+      "unitPrice": null,
+      "amount": 80.00
     }
   ],
   "uncertaintyNotes": [
-    "Tax amount was not explicitly stated in the document."
+    "Currency symbols were ambiguous in the OCR output.",
+    "Subtotal was not explicitly stated.",
+    "Tax amount was not explicitly stated."
   ]
 }
 ```
