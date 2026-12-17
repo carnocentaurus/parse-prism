@@ -65,6 +65,8 @@ When a user provides an invoice or receipt PDF, follow these steps:
 - Return valid JSON.
 - Do not include explanatory prose inside the JSON object.
 - Include uncertainty notes whenever information is incomplete, ambiguous, or inconsistent.
+- Do not wrap the JSON output in Markdown code fences.
+- Return exactly one JSON object, with no introductory or concluding prose.
 
 ## JSON Output Schema
 
@@ -112,7 +114,7 @@ Every extraction must follow this JSON structure:
 
 | Field | Data type | Description |
 |---|---|---|
-| `documentType` | String | `"invoice"` or `"receipt"` |
+| `documentType` | String or null | Must be `"invoice"` or `"receipt"`. Use `null` if the document type cannot be confidently determined. |
 | `vendorName` | String or null | Name of the seller or service provider |
 | `documentDate` | String or null | Date in YYYY-MM-DD format |
 | `referenceNumber` | String or null | Invoice number, receipt number, or transaction reference |
@@ -155,6 +157,7 @@ Accuracy takes priority over completeness. Never fabricate, silently assume, or 
 - If a monetary amount is readable but its currency symbol is unclear, extract the amount and set `currency` to `null` unless the currency can be established elsewhere in the document.
 - If the amount itself is ambiguous, use `null` for that value.
 - Record significant OCR uncertainties in `uncertaintyNotes`.
+- If a page is marked `(Unreadable)`, treat its contents as unavailable. Do not infer or invent any information from that page. Mention the unreadable page in `uncertaintyNotes`.
 
 ### 2. Missing Information
 
@@ -240,4 +243,5 @@ If processing fails, it prints an error message to standard error and exits with
 - Digital PDF pages must remain processable without Tesseract.
 - If a scanned page requires OCR but Tesseract is unavailable, report that page as unreadable.
 - Never substitute fabricated or guessed text for an unreadable page.
-- Ask for permission before installing missing dependencies.
+- Do not install dependencies automatically. Before attempting installation, confirm that the execution environment supports it and obtain the user's permission.
+- If installation is unsupported or not authorized, report the missing dependency and explain which processing capabilities are unavailable.
