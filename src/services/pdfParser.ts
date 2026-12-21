@@ -1,7 +1,7 @@
 // src/services/pdfParser.ts
 
 import * as pdfjsLib from 'pdfjs-dist';
-import { createWorker } from 'tesseract.js';
+import { createWorker, PSM } from 'tesseract.js';
 
 // setup bg worker thread for vite compatibility
 pdfjsLib.GlobalWorkerOptions.workerSrc = new URL(
@@ -57,6 +57,10 @@ async function extractOcrText(pdf: pdfjsLib.PDFDocumentProxy): Promise<string> {
 
         // convert canvas img frame to a data url and feed it directly to tesseract
         const imgUrl = canvas.toDataURL('image/png');
+
+        await worker.setParameters({
+            tessedit_pageseg_mode: PSM.SINGLE_BLOCK
+        });
         const {data: {text}} = await worker.recognize(imgUrl);
 
         fullText += `--- Page ${i} (OCR Master) ---\n${text}\n\n`;

@@ -106,7 +106,19 @@ export default {
 
             const response = await ai.models.generateContent({
                 model: "gemini-3.5-flash-lite",
-                contents: `Analyze this extracted document text block and accurately pull out the structured transaction details:\n\n${rawText}`,
+                contents: `
+                    Analyze this extracted document text block and accurately extract the structured transaction details.
+
+                    CURRENCY IDENTIFICATION RULES:
+                    - Return the ISO 4217 currency code when the currency is clearly identifiable.
+                    - Give priority to explicit currency codes and currency names (e.g., PHP, USD, EUR, Philippine Peso, US Dollar).
+                    - Currency symbols may be misrecognized by OCR. Do not automatically assume that a symbol such as $, £, or ¥ was recognized correctly.
+                    - Do not infer a currency solely from the vendor name, document language, or presumed country.
+                    - If the currency symbol is ambiguous and no other reliable evidence identifies the currency, return an empty string.
+                    - Never invent or guess a currency code.
+
+                    DOCUMENT TEXT:
+                    ${rawText}`,
                 config: {
                     responseMimeType: "application/json",
                     responseSchema: extractionSchema,
