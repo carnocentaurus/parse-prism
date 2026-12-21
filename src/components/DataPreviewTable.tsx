@@ -129,6 +129,13 @@ export default function DataPreviewTable({data, fileName, onReset}: DataPreviewT
                 </div>
             </div>
 
+            {!data.currency && (
+                <div className="px-6 py-3 bg-yellow-50 border-b border-black">
+                    <p className="text-xs font-bold uppercase tracking-widest text-yellow-800">
+                        Currency not identified — monetary amounts are displayed without a currency symbol.
+                    </p>
+                </div>
+            )}
 
             {/* TRANSACTION GRID ITEM TABLE */}
             <div className="p-6 bg-gray-50">
