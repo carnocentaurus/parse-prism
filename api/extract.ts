@@ -72,55 +72,57 @@ const extractionSchema: Schema = {
     required: ["vendorName", "totalAmount"] as const
 };
 
-export default async function handler(request: Request): Promise<Response> {
-    if (request.method !== "POST") {
-        return Response.json(
-            { error: "Method not allowed." },
-            { status: 405 }
-        );
-    }
-
-    if (!apiKey || !ai) {
-        return Response.json(
-            { error: "Gemini API key is not configured on the server." },
-            { status: 500 }
-        );
-    }
-
-    try {
-        const body = await request.json() as ExtractRequest;
-        const rawText = body.rawText;
-
-        if (typeof rawText !== "string" || !rawText.trim()) {
+export default {
+   async fetch(request: Request): Promise<Response> {
+        if (request.method !== "POST") {
             return Response.json(
-                { error: "A non-empty rawText string is required." },
-                { status: 400 }
+                { error: "Method not allowed." },
+                { status: 405 }
             );
         }
 
-        const response = await ai.models.generateContent({
-            model: "gemini-3.5-flash-lite",
-            contents: `Analyze this extracted document text block and accurately pull out the structured transaction details:\n\n${rawText}`,
-            config: {
-                responseMimeType: "application/json",
-                responseSchema: extractionSchema,
-                temperature: 0.1
-            }
-        });
-
-        if (!response.text) {
-            throw new Error("The AI returned an empty response.");
+        if (!apiKey || !ai) {
+            return Response.json(
+                { error: "Gemini API key is not configured on the server." },
+                { status: 500 }
+            );
         }
 
-        const result = JSON.parse(response.text) as ExtractedDocData;
+        try {
+            const body = await request.json() as ExtractRequest;
+            const rawText = body.rawText;
 
-        return Response.json(result);
-    } catch (error) {
-        console.error("Gemini extraction failure:", error);
+            if (typeof rawText !== "string" || !rawText.trim()) {
+                return Response.json(
+                    { error: "A non-empty rawText string is required." },
+                    { status: 400 }
+                );
+            }
 
-        return Response.json(
-            { error: "AI processing failed. Please try again." },
-            { status: 500 }
-        );
+            const response = await ai.models.generateContent({
+                model: "gemini-3.5-flash-lite",
+                contents: `Analyze this extracted document text block and accurately pull out the structured transaction details:\n\n${rawText}`,
+                config: {
+                    responseMimeType: "application/json",
+                    responseSchema: extractionSchema,
+                    temperature: 0.1
+                }
+            });
+
+            if (!response.text) {
+                throw new Error("The AI returned an empty response.");
+            }
+
+            const result = JSON.parse(response.text) as ExtractedDocData;
+
+            return Response.json(result);
+        } catch (error) {
+            console.error("Gemini extraction failure:", error);
+
+            return Response.json(
+                { error: "AI processing failed. Please try again." },
+                { status: 500 }
+            );
+        }
     }
-}
+};
