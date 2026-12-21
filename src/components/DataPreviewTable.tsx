@@ -10,6 +10,22 @@ interface DataPreviewTableProps {
 }
 
 export default function DataPreviewTable({data, fileName, onReset}: DataPreviewTableProps): React.JSX.Element {
+        // formats monetary values using the document's identified currency
+    const formatCurrency = (amount: number): string => {
+        try {
+            if (!data.currency) {
+                return amount.toFixed(2);
+            }
+
+            return new Intl.NumberFormat('en-PH', {
+                style: 'currency',
+                currency: data.currency
+            }).format(amount);
+        } catch {
+            return `${data.currency} ${amount.toFixed(2)}`;
+        }
+    };
+
     // converts individual table rows into a flat layout text structure and downloads it
     const exportToCsv = () => {
         const headers = [
@@ -104,12 +120,12 @@ export default function DataPreviewTable({data, fileName, onReset}: DataPreviewT
 
                 <div>
                     <label className="block text-xs font-bold uppercase tracking-widest text-gray-500 mb-2">Tax Collected</label>
-                    <p className="font-bold text-black">${data.taxAmount.toFixed(2)}</p>
+                    <p className="font-bold text-black">{formatCurrency(data.taxAmount)}</p>
                 </div>
 
                 <div>
                     <label className="block text-xs font-bold uppercase tracking-widest text-gray-500 mb-2">Grand Total</label>
-                    <p className="font-bold text-xl text-black">${data.totalAmount.toFixed(2)}</p>
+                    <p className="font-bold text-xl text-black">{formatCurrency(data.totalAmount)}</p>
                 </div>
             </div>
 
@@ -130,7 +146,7 @@ export default function DataPreviewTable({data, fileName, onReset}: DataPreviewT
                                 data.lineItems.map((item, index) => (
                                     <tr key={index} className="hover:bg-gray-100 transition-none">
                                         <td className="px-6 py-4 text-black font-bold whitespace-normal wrap-break-word">{item.description}</td>
-                                        <td className="px-6 py-4 text-right text-black font-mono font-bold">${item.amount.toFixed(2)}</td>
+                                        <td className="px-6 py-4 text-right text-black font-mono font-bold">{formatCurrency(item.amount)}</td>
                                     </tr>
                                 ))
                             ) : (
