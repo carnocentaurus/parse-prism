@@ -5,6 +5,7 @@ export interface ExtractedDocData {
     vendorName: string;
     docDate: string;
     totalAmount: number;
+    currency: string;
     taxAmount: number;
     invoiceOrRefNum: string;
     lineItems: Array<{

@@ -14,6 +14,7 @@ interface ExtractedDocData {
     vendorName: string;
     docDate: string;
     totalAmount: number;
+    currency: string;
     taxAmount: number;
     invoiceOrRefNum: string;
     lineItems: Array<{
@@ -37,6 +38,10 @@ const extractionSchema: Schema = {
         totalAmount: {
             type: Type.NUMBER,
             description: "The absolute grand total amount listed on the document."
+        },
+        currency: {
+            type: Type.STRING,
+            description: "The ISO 4217 currency code used in the document (e.g., PHP, USD, EUR). Identify it from currency symbols, codes, or explicit text. Do not assume a currency when it cannot be determined; return an empty string."
         },
         taxAmount: {
             type: Type.NUMBER,
@@ -69,7 +74,7 @@ const extractionSchema: Schema = {
             description: "Brief note if any data fields were blurry, ambiguous, or missing from the text."
         }
     },
-    required: ["vendorName", "totalAmount"] as const
+    required: ["vendorName", "totalAmount", "currency"] as const
 };
 
 export default {
