@@ -171,8 +171,10 @@ export default function DataPreviewTable({data, fileName, onReset}: DataPreviewT
                     <table className="min-w-full divide-y divide-black text-sm">
                         <thead className="bg-black text-white">
                             <tr>
-                                <th scope="col" className="px-6 py-3 text-left font-bold uppercase tracking-widest w-3/4 text-xs">Description</th>
-                                <th scope="col" className="px-6 py-3 text-right font-bold uppercase tracking-widest w-1/4 text-xs">Amount</th>
+                                <th scope="col" className="px-6 py-3 text-left font-bold uppercase tracking-widest text-xs">Description</th>
+                                <th scope="col" className="px-6 py-3 text-right font-bold uppercase tracking-widest text-xs">Quantity</th>
+                                <th scope="col" className="px-6 py-3 text-right font-bold uppercase tracking-widest text-xs">Unit Price</th>
+                                <th scope="col" className="px-6 py-3 text-right font-bold uppercase tracking-widest text-xs">Amount</th>
                             </tr>
                         </thead>
                         <tbody className="bg-white divide-y divide-black">
@@ -180,12 +182,14 @@ export default function DataPreviewTable({data, fileName, onReset}: DataPreviewT
                                 data.lineItems.map((item, index) => (
                                     <tr key={index} className="hover:bg-gray-100 transition-none">
                                         <td className="px-6 py-4 text-black font-bold whitespace-normal wrap-break-word">{item.description}</td>
+                                        <td className="px-6 py-4 text-right text-black font-mono">{item.quantity > 0 ? item.quantity : '—'}</td>
+                                        <td className="px-6 py-4 text-right text-black font-mono">{formatCurrency(item.unitPrice)}</td>
                                         <td className="px-6 py-4 text-right text-black font-mono font-bold">{formatCurrency(item.amount)}</td>
                                     </tr>
                                 ))
                             ) : (
                                 <tr>
-                                    <td colSpan={2} className="px-6 py-8 text-center text-black font-bold uppercase tracking-widest text-xs">
+                                    <td colSpan={4} className="px-6 py-8 text-center text-black font-bold uppercase tracking-widest text-xs">
                                         No granular structured sub-line items identified inside document frame.
                                     </td>
                                 </tr>
@@ -194,7 +198,6 @@ export default function DataPreviewTable({data, fileName, onReset}: DataPreviewT
                     </table>
                 </div>
             </div>
-
 
             {/* AI CONFIDENCE AUDIT INDICATOR NOTES FOOTER */}
             {data.confidenceNotes && (
