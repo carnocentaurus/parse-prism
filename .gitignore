@@ -37,3 +37,10 @@ agensi-skill/*.pdf
 # Generated Agensi skill package
 /invoice-receipt-extractor.zip
 .vercel
+
+# Local PDF test fixtures
+sample-invoice-2.pdf
+sample-invoice-2-100dpi-scan.pdf
+sample-invoice-2-lowres-scan.pdf
+sample-sales-receipt.pdf
+sample-sales-receipt-100dpi-scan.pdf
