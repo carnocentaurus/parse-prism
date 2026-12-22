@@ -103,12 +103,21 @@ export default function DataPreviewTable({data, fileName, onReset}: DataPreviewT
                 </div>
             </div>
 
-
             {/* CORE DOC SUMMARY FIELD BLOCKS */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6 p-6 bg-white border-b border-black">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 p-6 bg-white border-b border-black">
+                <div>
+                    <label className="block text-xs font-bold uppercase tracking-widest text-gray-500 mb-2">Document Type</label>
+                    <p className="font-bold text-black uppercase">{data.documentType || '—'}</p>
+                </div>
+
                 <div>
                     <label className="block text-xs font-bold uppercase tracking-widest text-gray-500 mb-2">Vendor Entity</label>
                     <p className="font-bold text-black wrap-break-word">{data.vendorName || '—'}</p>
+                </div>
+
+                <div>
+                    <label className="block text-xs font-bold uppercase tracking-widest text-gray-500 mb-2">Customer Name</label>
+                    <p className="font-bold text-black wrap-break-word">{data.customerName || '—'}</p>
                 </div>
 
                 <div>
@@ -119,6 +128,21 @@ export default function DataPreviewTable({data, fileName, onReset}: DataPreviewT
                 <div>
                     <label className="block text-xs font-bold uppercase tracking-widest text-gray-500 mb-2">Reference / Invoice #</label>
                     <p className="font-mono font-bold text-black break-all">{data.invoiceOrRefNum || '—'}</p>
+                </div>
+
+                <div>
+                    <label className="block text-xs font-bold uppercase tracking-widest text-gray-500 mb-2">Payment Method</label>
+                    <p className="font-bold text-black">{data.paymentMethod || '—'}</p>
+                </div>
+
+                <div>
+                   <label className="block text-xs font-bold uppercase tracking-widest text-gray-500 mb-2">Subtotal</label>
+                   <p className="font-bold text-black">{formatCurrency(data.subtotal)}</p>
+                </div>
+
+                <div>
+                    <label className="block text-xs font-bold uppercase tracking-widest text-gray-500 mb-2">Discount</label>
+                    <p className="font-bold text-black">{formatCurrency(data.discount)}</p>
                 </div>
 
                 <div>
