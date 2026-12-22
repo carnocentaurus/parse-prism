@@ -12,13 +12,20 @@ interface ExtractRequest {
 
 interface ExtractedDocData {
     vendorName: string;
+    customerName: string;
     docDate: string;
+    documentType: string;
     totalAmount: number;
     currency: string;
+    subtotal: number;
+    discount: number;
     taxAmount: number;
+    paymentMethod: string;
     invoiceOrRefNum: string;
     lineItems: Array<{
         description: string;
+        quantity: number;
+        unitPrice: number;
         amount: number;
     }>;
     confidenceNotes: string;
