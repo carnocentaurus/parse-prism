@@ -29,38 +29,59 @@ export default function DataPreviewTable({data, fileName, onReset}: DataPreviewT
     // converts individual table rows into a flat layout text structure and downloads it
     const exportToCsv = () => {
         const headers = [
+            'Document Type',
             'Vendor Name',
+            'Customer Name',
             'Document Date',
             'Reference/Invoice Number',
             'Currency',
-            'Total Amount',
+            'Subtotal',
+            'Discount',
             'Tax Amount',
+            'Total Amount',
+            'Payment Method',
             'Item Description',
-            'Item Cost'
+            'Quantity',
+            'Unit Price',
+            'Item Amount'
         ];
 
         // flatten metadata headers side by side with individual sequential line items
         const rows = data.lineItems.map(item => [
+            `"${data.documentType}"`,
             `"${data.vendorName.replace(/"/g, '""')}"`,
+            `"${data.customerName.replace(/"/g, '""')}"`,
             `"${data.docDate}"`,
             `"${data.invoiceOrRefNum}"`,
             `"${data.currency || ''}"`,
-            data.totalAmount,
+            data.subtotal,
+            data.discount,
             data.taxAmount,
+            data.totalAmount,
+            `"${data.paymentMethod}"`,
             `"${item.description.replace(/"/g, '""')}"`,
+            item.quantity,
+            item.unitPrice,
             item.amount
         ]);
 
-        // if there are zero line items, output a single master data summary string row
+        // if there are zero line items, output a single master data summary row
         if (rows.length === 0) {
             rows.push([
+                `"${data.documentType}"`,
                 `"${data.vendorName.replace(/"/g, '""')}"`,
+                `"${data.customerName.replace(/"/g, '""')}"`,
                 `"${data.docDate}"`,
                 `"${data.invoiceOrRefNum}"`,
                 `"${data.currency || ''}"`,
-                data.totalAmount,
+                data.subtotal,
+                data.discount,
                 data.taxAmount,
+                data.totalAmount,
+                `"${data.paymentMethod}"`,
                 '"N/A"',
+                0,
+                0,
                 0
             ]);
         }
