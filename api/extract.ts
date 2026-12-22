@@ -142,7 +142,29 @@ export default {
             const response = await ai.models.generateContent({
                 model: "gemini-3.5-flash-lite",
                 contents: `
-                    Analyze this extracted document text block and accurately extract the structured transaction details.
+                    Analyze the extracted document text and accurately identify the structured transaction details.
+
+                    GENERAL EXTRACTION RULES:
+                    - Extract only information supported by the document text.
+                    - Do not invent, assume, or guess missing information.
+                    - Return empty strings for unavailable text fields.
+                    - Return 0 for unavailable numerical fields.
+                    - Preserve the original meaning of descriptions and names.
+                    - Correct obvious OCR character errors only when the intended value is clear.
+                    - If a field is ambiguous or potentially misread, mention it in confidenceNotes.
+
+                    DOCUMENT TYPE IDENTIFICATION:
+                    - Classify the document as either "invoice" or "receipt".
+                    - An invoice generally requests payment or records an amount due.
+                    - A receipt generally confirms that payment has been made.
+                    - Use the document's actual content and labels to determine its type.
+                    - If classification is uncertain, return an empty string.
+
+                    CUSTOMER AND VENDOR IDENTIFICATION:
+                    - vendorName is the business or entity issuing the document.
+                    - customerName is the buyer, client, or recipient.
+                    - Do not confuse the vendor with the customer.
+                    - Return an empty string if either party cannot be identified.
 
                     CURRENCY IDENTIFICATION RULES:
                     - Return the ISO 4217 currency code when the currency is clearly identifiable.
@@ -151,6 +173,46 @@ export default {
                     - Do not infer a currency solely from the vendor name, document language, or presumed country.
                     - If the currency symbol is ambiguous and no other reliable evidence identifies the currency, return an empty string.
                     - Never invent or guess a currency code.
+
+                    FINANCIAL AMOUNT RULES:
+                    - totalAmount represents the final grand total payable or paid.
+                    - subtotal represents the amount before taxes and discounts.
+                    - discount represents the total monetary discount applied to the transaction.
+                    - taxAmount represents the total tax collected or charged.
+                    - Extract explicitly stated amounts whenever available.
+                    - Do not confuse subtotal, tax, discount, and grand total.
+                    - Do not add taxes or discounts twice.
+                    - If a financial field is not explicitly available, return 0 rather than guessing.
+                    - Only calculate an amount when the necessary source values are available and the calculation is straightforward.
+                    - Ensure the extracted amounts are consistent with the document whenever possible.
+
+                    LINE ITEM RULES:
+                    - Extract each individual product or service listed in the transaction.
+                    - description represents the product or service name.
+                    - quantity represents the number of units purchased.
+                    - unitPrice represents the price per individual unit.
+                    - amount represents the total cost of that specific line item.
+                    - When quantity and unit price are available, verify that amount is consistent with their multiplication.
+                    - Do not mistake a line item's total amount for its unit price.
+                    - Do not assume quantity is 1 when it is not shown; return 0 if unavailable.
+                    - Preserve meaningful item descriptions and their identifying details.
+                    - Do not combine separate line items.
+
+                    PAYMENT METHOD RULES:
+                    - Extract the payment method only when explicitly indicated.
+                    - Examples include cash, credit card, debit card, bank transfer, and e-wallet.
+                    - Do not infer payment completion from the presence of a grand total.
+                    - Return an empty string if the payment method is unavailable.
+
+                    REFERENCE NUMBER AND DATE RULES:
+                    - Extract the invoice number, receipt number, or transaction reference when available.
+                    - Format dates as YYYY-MM-DD whenever the original date is unambiguous.
+                    - Do not invent missing date components.
+
+                    CONFIDENCE NOTES:
+                    - Briefly mention missing, blurry, ambiguous, or potentially misinterpreted information.
+                    - Highlight important inconsistencies between financial amounts when detected.
+                    - Do not claim that extraction is fully accurate when uncertainty exists.
 
                     DOCUMENT TEXT:
                     ${rawText}`,
