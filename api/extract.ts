@@ -36,49 +36,77 @@ const extractionSchema: Schema = {
     properties: {
         vendorName: {
             type: Type.STRING,
-            description: "The name of the company or entity that issued the document."
+            description: "The name of the company or entity that issued the document. Return an empty string if unavailable."
+        },
+        customerName: {
+            type: Type.STRING,
+            description: "The name of the customer, buyer, or recipient. Return an empty string if unavailable."
         },
         docDate: {
             type: Type.STRING,
-            description: "The date the document was issued, formatted as YYYY-MM-DD if possible."
+            description: "The date the document was issued, formatted as YYYY-MM-DD if possible. Return an empty string if unavailable."
+        },
+        documentType: {
+            type: Type.STRING,
+            description: "Classify the document as 'invoice' or 'receipt'. Return an empty string if it cannot be confidently classified."
         },
         totalAmount: {
             type: Type.NUMBER,
-            description: "The absolute grand total amount listed on the document."
+            description: "The final grand total amount payable or paid, after applicable taxes and discounts. Return 0 if unavailable."
         },
         currency: {
             type: Type.STRING,
-            description: "The ISO 4217 currency code used in the document (e.g., PHP, USD, EUR). Identify it from currency symbols, codes, or explicit text. Do not assume a currency when it cannot be determined; return an empty string."
+            description: "The ISO 4217 currency code used in the document (e.g., PHP, USD, EUR). Identify it from currency symbols, codes, or explicit text. Do not guess; return an empty string if uncertain."
+        },
+        subtotal: {
+            type: Type.NUMBER,
+            description: "The subtotal before taxes and discounts, as explicitly stated or reliably calculated from the document. Return 0 if unavailable."
+        },
+        discount: {
+            type: Type.NUMBER,
+            description: "The total monetary discount applied to the transaction. Return 0 if no discount is present or the amount is unavailable."
         },
         taxAmount: {
             type: Type.NUMBER,
-            description: "The total tax amount, listed (VAT, Sales Tax, etc.). Return 0 if not found."
+            description: "The total tax amount, including VAT or sales tax. Return 0 if unavailable."
+        },
+        paymentMethod: {
+            type: Type.STRING,
+            description: "The payment method used, such as cash, credit card, debit card, bank transfer, or e-wallet. Return an empty string if unavailable."
         },
         invoiceOrRefNum: {
             type: Type.STRING,
-            description: "The invoice number, receipt ID, or contract reference string."
+            description: "The invoice number, receipt ID, or transaction reference. Return an empty string if unavailable."
         },
         lineItems: {
             type: Type.ARRAY,
-            description: "Individual breakdown items listed in the transaction grid.",
+            description: "Individual products or services listed in the transaction.",
             items: {
                 type: Type.OBJECT,
                 properties: {
                     description: {
                         type: Type.STRING,
-                        description: "Name or description of the item/service."
+                        description: "The name or description of the product or service."
+                    },
+                    quantity: {
+                        type: Type.NUMBER,
+                        description: "The number of units purchased. Return 0 if unavailable."
+                    },
+                    unitPrice: {
+                        type: Type.NUMBER,
+                        description: "The price per individual unit before multiplication by quantity. Return 0 if unavailable."
                     },
                     amount: {
                         type: Type.NUMBER,
-                        description: "The cost/total for this specific line item."
+                        description: "The total amount for this line item, accounting for its quantity and unit price."
                     }
                 },
-                required: ["description", "amount"]
+                required: ["description", "quantity", "unitPrice", "amount"]
             }
         },
         confidenceNotes: {
             type: Type.STRING,
-            description: "Brief note if any data fields were blurry, ambiguous, or missing from the text."
+            description: "Briefly identify blurry, ambiguous, missing, or potentially misinterpreted fields. Do not claim certainty when the extracted information is unreliable."
         }
     },
     required: ["vendorName", "totalAmount", "currency"] as const
