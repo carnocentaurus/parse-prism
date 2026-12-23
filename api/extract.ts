@@ -128,14 +128,80 @@ export default {
             );
         }
 
+        const contentLength = Number(request.headers.get("content-length") || 0);
+
+        if (contentLength > 1_000_000) {
+            return Response.json(
+                { error: "Request body is too large. Maximum size is 1 MB." },
+                { status: 413 }
+            );
+        }
+
         try {
-            const body = await request.json() as ExtractRequest;
+            if (!request.body) {
+                return Response.json(
+                    { error: "Request body is required." },
+                    { status: 400 }
+                );
+            }
+
+            const reader = request.body.getReader();
+            const chunks: Uint8Array[] = [];
+            let totalBytes = 0;
+
+            while (true) {
+                const { done, value } = await reader.read();
+
+                if (done) break;
+
+                totalBytes += value.length;
+
+                if (totalBytes > 1_000_000) {
+                    await reader.cancel();
+
+                    return Response.json(
+                        { error: "Request body is too large. Maximum size is 1 MB." },
+                        { status: 413 }
+                    );
+                }
+
+                chunks.push(value);
+            }
+
+            const bodyBytes = new Uint8Array(totalBytes);
+            let offset = 0;
+
+            for (const chunk of chunks) {
+                bodyBytes.set(chunk, offset);
+                offset += chunk.length;
+            }
+
+            const bodyText = new TextDecoder().decode(bodyBytes);
+
+            let body: ExtractRequest;
+
+            try {
+                body = JSON.parse(bodyText) as ExtractRequest;
+            } catch {
+                return Response.json(
+                    { error: "Invalid JSON request body." },
+                    { status: 400 }
+                );
+            }
+            
             const rawText = body.rawText;
 
             if (typeof rawText !== "string" || !rawText.trim()) {
                 return Response.json(
                     { error: "A non-empty rawText string is required." },
                     { status: 400 }
+                );
+            }
+
+            if (rawText.length > 900_000) {
+                return Response.json(
+                    { error: "Extracted text is too long. Maximum length is 900,000 characters." },
+                    { status: 413 }
                 );
             }
 
