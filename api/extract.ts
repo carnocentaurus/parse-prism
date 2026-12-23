@@ -31,6 +31,65 @@ interface ExtractedDocData {
     confidenceNotes: string;
 }
 
+function isExtractedDocData(data: unknown): data is ExtractedDocData {
+    if (typeof data !== "object" || data === null) {
+        return false;
+    }
+
+    const result = data as Record<string, unknown>;
+
+    const stringFields = [
+        "vendorName",
+        "customerName",
+        "docDate",
+        "documentType",
+        "currency",
+        "paymentMethod",
+        "invoiceOrRefNum",
+        "confidenceNotes"
+    ];
+
+    const numberFields = [
+        "totalAmount",
+        "subtotal",
+        "discount",
+        "taxAmount"
+    ];
+
+    if (!stringFields.every(field => typeof result[field] === "string")) {
+        return false;
+    }
+
+    if (!numberFields.every(field =>
+        typeof result[field] === "number" &&
+        Number.isFinite(result[field])
+    )) {
+        return false;
+    }
+
+    if (!Array.isArray(result.lineItems)) {
+        return false;
+    }
+
+    return result.lineItems.every((item: unknown) => {
+        if (typeof item !== "object" || item === null) {
+            return false;
+        }
+
+        const lineItem = item as Record<string, unknown>;
+
+        return (
+            typeof lineItem.description === "string" &&
+            typeof lineItem.quantity === "number" &&
+            Number.isFinite(lineItem.quantity) &&
+            typeof lineItem.unitPrice === "number" &&
+            Number.isFinite(lineItem.unitPrice) &&
+            typeof lineItem.amount === "number" &&
+            Number.isFinite(lineItem.amount)
+        );
+    });
+}
+
 const extractionSchema: Schema = {
     type: Type.OBJECT,
     properties: {
@@ -293,9 +352,19 @@ export default {
                 throw new Error("The AI returned an empty response.");
             }
 
-            const result = JSON.parse(response.text) as ExtractedDocData;
+            const result: unknown = JSON.parse(response.text);
+
+            if (!isExtractedDocData(result)) {
+                console.error("Gemini returned data with an invalid structure.");
+
+                return Response.json(
+                    { error: "AI returned an invalid response. Please try again." },
+                    { status: 502 }
+                );
+            }
 
             return Response.json(result);
+            
         } catch (error) {
             console.error("Gemini extraction failure:", error);
 
