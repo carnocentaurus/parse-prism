@@ -33,10 +33,22 @@ export async function structureTextWithAI(rawText: string): Promise<ExtractedDoc
             body: JSON.stringify({ rawText })
         });
 
-        const result = await response.json();
+        const result: unknown = await response.json().catch(() => null);
 
         if (!response.ok) {
-            throw new Error(result.error || "AI processing failed.");
+            const errorMessage =
+                typeof result === "object" &&
+                result !== null &&
+                "error" in result &&
+                typeof result.error === "string"
+                    ? result.error
+                    : "AI processing failed.";
+
+            throw new Error(errorMessage);
+        }
+
+        if (typeof result !== "object" || result === null) {
+            throw new Error("The server returned an invalid response.");
         }
 
         return result as ExtractedDocData;
