@@ -73,6 +73,10 @@ def extract_text_from_pdf(pdf_path: str) -> str:
 
     try:
         with pymupdf.open(str(path)) as pdf:
+            # Limit PDF documents to 100 pages.
+            if len(pdf) > 100:
+                raise ValueError("PDF exceeds the 100-page limit.")
+
             for page_number, page in enumerate(pdf, start=1):
                 page_text = page.get_text().strip()
 
