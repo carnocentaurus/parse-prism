@@ -93,6 +93,7 @@ def extract_text_from_pdf(pdf_path: str) -> str:
                             capture_output=True,
                             text=True,
                             check=True
+                            timeout=60
                         )
 
                     extracted_pages.append(
