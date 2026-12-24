@@ -63,6 +63,12 @@ def extract_text_from_pdf(pdf_path: str) -> str:
     if not path.is_file():
         raise ValueError(f"Path is not a file: {pdf_path}")
 
+    # Limit PDF file size to 25 MB.
+    max_file_size = 25 * 1024 * 1024
+
+    if path.stat().st_size > max_file_size:
+        raise ValueError("PDF file exceeds the 25 MB size limit.")
+
     extracted_pages = []
 
     try:
