@@ -92,7 +92,7 @@ def extract_text_from_pdf(pdf_path: str) -> str:
                             ["tesseract", image_file.name, "stdout", "-l", "eng"],
                             capture_output=True,
                             text=True,
-                            check=True
+                            check=True,
                             timeout=60
                         )
 
@@ -102,6 +102,11 @@ def extract_text_from_pdf(pdf_path: str) -> str:
                     )
 
         return "\n\n".join(extracted_pages)
+
+    except subprocess.TimeoutExpired as error:
+        raise RuntimeError(
+            "Tesseract OCR timed out after 60 seconds."
+        ) from error
 
     except subprocess.CalledProcessError as error:
         raise RuntimeError(
