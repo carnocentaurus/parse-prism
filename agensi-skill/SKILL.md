@@ -25,7 +25,7 @@ When a user provides an invoice or receipt PDF, follow these steps:
 ### 1. Identify the Input
 
 - Locate the PDF file provided by the user.
-- Confirm that the file is a PDF before processing it.
+- Pass the provided file to the extraction script. The script attempts to open it using PyMuPDF and reports an error if processing fails.
 - Do not modify or overwrite the original document.
 
 ### 2. Extract the Document Text
