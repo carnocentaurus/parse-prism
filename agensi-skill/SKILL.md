@@ -37,7 +37,7 @@ When a user provides an invoice or receipt PDF, follow these steps:
 - Capture the script's standard output and standard error.
 - The script automatically determines whether each page requires digital text extraction or OCR.
 - Preserve the extracted text and page labels for the next stage.
-- Remove the temporary script after execution.
+- Remove the temporary script created for this execution after processing. Do not delete or modify any pre-existing files.
 
 ### 3. Interpret the Extracted Text
 
