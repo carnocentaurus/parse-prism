@@ -196,6 +196,20 @@ Before returning JSON:
 - Confirm that uncertainty notes explain important ambiguities and discrepancies.
 - Confirm that the output is valid JSON and follows the defined schema.
 
+## PDF Processing Limits
+
+The extraction script enforces the following limits:
+
+- Maximum PDF file size: 25 MB.
+- Maximum PDF page count: 100 pages.
+- Maximum OCR execution time: 60 seconds per scanned page.
+
+If a PDF exceeds the file-size or page-count limit, the script rejects the document and reports an error.
+
+If OCR processing exceeds the time limit, the script stops that OCR operation and reports a timeout error.
+
+These limits help prevent excessive processing time and resource consumption. Do not attempt to bypass them by modifying the original document or silently skipping pages.
+
 ## Execution Requirements
 
 ### Required Dependencies
