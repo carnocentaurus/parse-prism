@@ -44,3 +44,6 @@ sample-invoice-2-100dpi-scan.pdf
 sample-invoice-2-lowres-scan.pdf
 sample-sales-receipt.pdf
 sample-sales-receipt-100dpi-scan.pdf
+
+# Generated Agensi skill package
+agensi-skill/invoice-receipt-extractor.zip
