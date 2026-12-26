@@ -53,16 +53,21 @@ def extract_text_from_pdf(pdf_path: str) -> str:
 
                     pixmap = page.get_pixmap(dpi=200)
 
-                    with tempfile.NamedTemporaryFile(suffix=".png") as image_file:
-                        pixmap.save(image_file.name)
+                    with tempfile.NamedTemporaryFile(suffix=".png", delete=False) as image_file:
+                        image_path = image_file.name
+
+                    try:
+                        pixmap.save(image_path)
 
                         result = subprocess.run(
-                            ["tesseract", image_file.name, "stdout", "-l", "eng"],
+                            ["tesseract", image_path, "stdout", "-l", "eng"],
                             capture_output=True,
                             text=True,
                             check=True,
                             timeout=60
                         )
+                    finally:
+                        Path(image_path).unlink(missing_ok=True)
 
                     extracted_pages.append(
                         f"--- Page {page_number} (OCR) ---\n"
